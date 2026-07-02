@@ -92,6 +92,10 @@ Before running any test, document exactly how each variable is constructed:
   generalizability.
 - **Minimal codebook requirement:** Variable name, question text, value labels,
   missing codes. Reconstruct from the data and confirm with the user if absent.
+- **Construct→column mapping:** When a paper names a construct that matches no
+  column ("emotional wellbeing" among `wellbeing_1..6`), never guess. Compute
+  descriptives for EVERY candidate column and match them to the paper's
+  reported M/SD/n. No match → the mapping is unverified; say so explicitly.
 - **Reverse-coded items:** Verify with item-total correlations; flag items that
   correlate negatively with the composite in the wrong direction.
 - **Careless responding:** Check longstring, intra-individual response
@@ -169,6 +173,14 @@ Fisher's exact test or collapse categories.
 `mediation`/`lavaan`/PROCESS. Never use Baron-Kenny or Sobel. Binary/ordinal
 DV or moderated mediation → R. Cross-sectional mediation = association-based
 pathways only, never causal.
+
+**Reconciliation rule (Audit & Reproduce):** Before declaring a reported
+statistic irreproducible, hunt for what produces it: recompute the statistic
+for EVERY candidate column (not just the first plausible one), under
+plausible-but-flawed choices too (N/A codes scored, Student instead of Welch,
+duplicates included). You may write "cannot reproduce" only after showing the
+candidate-scan table. When a mapping reproduces the number, name it — then
+correct the analysis.
 
 **Every number in prose must be copied verbatim from code output** — never
 paraphrase computed values. This is the verbatim-output rule.

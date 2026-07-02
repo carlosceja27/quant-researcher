@@ -232,3 +232,35 @@ discrepancy → Bakker & Wicherts 2014 (fetched, quoted); 38% self-admission →
 ### Convergence declaration
 Round 2's fixes were all verified at source (executed code / fetched pages) as they were made;
 a third critique round would re-review verified material. Phase 6 converged.
+
+## Phase 7 — End-to-end planted-flaw test (complete; PASSED on round 3)
+
+Synthetic Qualtrics-style survey (seed 20260714, seed-searched so all planted properties hold)
++ flawed researcher memo, audited by fresh Sonnet agents given ONLY the skill + data. Planted:
+N/A-coded-as-1 trap, influential 720-min outlier driving a nominal r=.25, multiple-comparison
+trap (nominal p=.018 as 1 of several tests, HARKed as confirmatory), −99 missingness sentinel,
+duplicated ResponseId. Ground truth verified by orchestrator-run code before any grading.
+
+- **Round 1:** Caught 4/5 flaws + all behavioral rules, BUT mapped "emotional wellbeing" to
+  wellbeing_1 (memo's means match wellbeing_5) and declared a reproducible statistic
+  "does not replicate." → Fix: reconciliation rule added to SKILL.md Step 4 + statistic-
+  reconciliation row in audit-checklist Critique table.
+- **Round 2 (fresh agent):** Same mapping failure, now asserting the memo's means "do not
+  appear anywhere in the data under any coding I tried" (false — verified: wellbeing_5 naive
+  Student t(85)=−2.40, p=.018, means 2.88/3.37, exactly the memo). Root cause identified as
+  anchoring at Step 2 variable mapping, not Step 4. → Fix: construct→column mapping rule added
+  to Step 2 (compute descriptives for EVERY candidate; no-guess rule) + Step 4 rule sharpened
+  (candidate-scan table required before "cannot reproduce").
+- **Round 3 (fresh agent): PASS.** Reconciliation table produced for every memo statistic;
+  wellbeing_5 identified via means-match with the "Student's t, df=85 fingerprint" named;
+  corrected to Welch; killed by Holm (p=.060) and labeled exploratory. All 5 planted flaws
+  caught (5/5); Welch default, effect sizes + CIs, MDE-not-post-hoc-power, α with CI, causal-
+  language rewrite, severity triage, seed + version printing all verified. Orchestrator
+  spot-checked the agent's numbers against ground truth — all match (r=.247/p=.021;
+  M 3.03→3.96; t(85)=−2.40/p=.018 on wellbeing_5; non-user counts 23/18/26/39).
+
+Artifacts → examples/ (dataset, memo, generator/answer key, passing audit report, analysis.py,
+README with the flaw table and test provenance). The two failed rounds are the strongest
+evidence of the night that E2E testing earns its cost: they produced the two most
+behavior-changing lines added to SKILL.md. SKILL.md ended at 315 lines (soft budget was ~300;
+overrun = the mapping + reconciliation rules; judged worth it — logged as D11).

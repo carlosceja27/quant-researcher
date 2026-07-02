@@ -430,6 +430,7 @@ text-accessible. Use them systematically before listing what cannot be verified.
 | **Suppression signal** | Does a variable described as weakly correlated with the DV appear as a significant predictor in regression? Check the correlation matrix against the regression table. |
 | **Causal language scan** | Search for: drives, causes, produces, leads to, impacts, results in. Each occurrence in cross-sectional data is a flag. |
 | **Effect-size magnitude consistency** | Is the reported effect size (d, η², R²) consistent with the reported N and p-value? Use `pingouin.compute_effsize()` or effect-size conversion formulas to cross-check. |
+| **Statistic reconciliation (when data ARE available)** | Before declaring any reported statistic irreproducible, hunt for the mapping that produces it: match reported means/SDs to candidate columns, and re-try under plausible-but-flawed choices (N/A codes scored, Student's t instead of Welch, duplicates included, listwise vs. pairwise n). Report the reproducing mapping, then correct it. |
 | **CI width plausibility** | Are reported CIs plausibly narrow or wide given the sample size? Suspiciously narrow CIs for small samples warrant a recomputation check. |
 
 ### Cannot be verified without raw data (state these explicitly)
