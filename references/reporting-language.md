@@ -230,11 +230,12 @@ page numbers, and publication years. Before writing any citation into a draft:
 
 **Example — measured finding:**
 
-> "Delacre, Lakens, and Leys (2017) demonstrated, via simulation with samples
-> ranging from n = 10 to n = 200, that Welch's t-test controls Type I error
-> at the nominal alpha level across unequal-variance conditions, whereas the
-> Student's t-test conditional on a Levene pre-test inflates Type I error
-> to approximately .07 under unequal variances."
+> "Delacre, Lakens, and Leys (2017) demonstrated via simulation that Welch's
+> t-test controls Type I error close to the nominal alpha across
+> unequal-variance conditions, whereas Student's t-test inflates the Type I
+> error rate to .083 when the larger variance is paired with the smaller
+> sample — and across parameter combinations can inflate it up to .11 or
+> deflate it to .02."
 
 **Example — anecdotal or unsourced claim to avoid:**
 

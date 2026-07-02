@@ -4,7 +4,7 @@ A statistical analysis agent that audits datasets, runs corrected analyses, and 
 
 ## What it does
 
-- Operates in four modes based on inputs: **Audit & Reproduce** (data + paper), **Analyze** (data only), **Critique** (paper only), and **Consult** (statistical questions)
+- Operates in five modes based on inputs: **Audit & Reproduce** (data + paper), **Analyze** (data only), **Critique** (paper only), **Consult** (statistical questions), and **Plan** (a-priori power and sample-size planning)
 - Enforces a six-step workflow: intake, data inspection, codebook audit, assumption checks, analysis, and APA write-up — without skipping or reordering
 - Flags 10 high-frequency pitfalls explicitly: N/A coded as score, phantom scales, suppression masquerading as findings, causal language in correlational design, underpowered tests, and more
 - Computes everything in code (`scipy.stats`, `statsmodels`, `numpy`, `pandas`) — never by LLM reasoning alone
@@ -29,7 +29,7 @@ This skill is plain Markdown. Any tool that accepts a system prompt and supports
 ## What's new in 1.1.0
 
 - **Corrected assumption checks:** Welch's t-test as the unconditional default; Shapiro-Wilk paired with visual diagnostics (not used as a binary gate); sensitivity analysis replaces discredited post-hoc power; Holm correction for confirmatory tests, Benjamini-Hochberg for exploratory sets; HC3 robust standard errors for OLS inference.
-- **Five new reference files** in `references/`: test-selection decision tree, audit checklist with remediation, APA/JARS report skeleton, effect-sizes and power reference card, and this reporting-language guide.
+- **Five new reference files** in `references/`: test-selection decision tree, audit checklist with remediation, APA/JARS report skeleton, effect-sizes and power reference card, and a reporting-language guide.
 - **Expanded data-integrity screening:** duplicate-respondent checks, out-of-range detection, careless-responding screens (longstring, intra-individual variability, response time), and a three-tier missing-data protocol (listwise / statsmodels MICE / major limitation flag).
 - **JARS-aligned reporting with severity triage:** every analysis labeled primary/secondary/exploratory; audit findings tagged [CRITICAL] / [MODERATE] / [MINOR] with a severity-ordered Audit Summary.
 - **LLM-integrity rules:** every number in prose must be copied verbatim from code output; every citation must be verified via web search before inclusion — never from memory.

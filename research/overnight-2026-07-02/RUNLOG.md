@@ -1,5 +1,62 @@
 # Overnight Upgrade Run Log — 2026-07-02
 
+## ☀️ MORNING SUMMARY (read this first)
+
+**What shipped:** v1.1.0 on branch `fable5/overnight-upgrade-2026-07-02` (draft PR open;
+`main` untouched). The two dangling `references/` pointers that shipped in 1.0.0 now resolve
+to real files, plus three more reference files, corrected statistical defaults, and a passing
+end-to-end acceptance test in `examples/`.
+
+**The five headline changes:**
+1. `references/` tier created (5 files, ~2,000 lines): test-selection decision tree,
+   20-item audit checklist, APA/JARS report skeleton with notation rules, effect-sizes +
+   power reference card, reporting-language guide. Every methodological claim traces to a
+   fetched source; each file ends with a verified Key-sources footer.
+2. Statistical corrections in SKILL.md: Welch-by-default (Levene demoted to diagnostic),
+   post-hoc power removed for sensitivity analysis, Holm/BH multiple-comparison control,
+   residual-based normality checks with no auto-switch to nonparametrics, HC3 default,
+   ICC-before-OLS, three-tier missing-data rule, mediation via bootstrap indirect effects.
+3. New intake coverage: Plan mode (a-priori power) and a working Critique-mode path
+   (paper-only input previously fell into impossible data-inspection steps).
+4. LLM-integrity rules: verbatim-number rule, rationale-before-code, verified-citations-only,
+   anti-sycophancy dispute protocol, and — added because the E2E test failed twice without
+   them — the construct→column mapping rule and the statistic-reconciliation rule.
+5. Severity triage ([CRITICAL]/[MODERATE]/[MINOR]) + JARS labeling (primary/secondary/
+   exploratory) throughout the reporting pipeline.
+
+**Test result:** PASSED (round 3 of 3). Planted-flaw dataset (N/A trap, influential outlier,
+multiple-comparison trap, −99 sentinel, duplicate ID) → all 5 caught; every number in the
+agent's report verified against ground truth. Rounds 1–2 failed on construct→column mapping —
+those failures produced the two most behavior-changing rules in the upgrade. Artifacts in
+`examples/` (the generator is the answer key).
+
+**Decisions made autonomously:** D1–D11 in the decision log below — highlights: v1.0.0→1.1.0
+versioning with new CHANGELOG; examples/ in-repo; SKILL.md finished at 315 lines vs the ~300
+target (the overrun is the two E2E-driven rules; trimming them would re-open a proven failure
+mode); references/ files run longer than the work order's soft estimates (spec-driven, not
+padding — worked examples are the first cut if you want them thinner).
+
+**Suggestions REJECTED (with receipts in Phase 6):** gemma4's claims that
+`statsmodels.imputation.mice` and `scipy.stats.power` don't exist (both verified present —
+stale-cutoff false positives); gpt-oss's pearsonr `alpha` parameter claim (actual:
+`confidence_level`); gpt-oss's own suggested fix `pingouin.ttest(trimmed=True)` (that
+parameter doesn't exist — the reviewer hallucinated while reviewing for hallucinations);
+the machine work-order's `pingouin.mice` (fabricated) and a 6th notation.md file
+(consolidation); pyprocessmacro (unverified maintenance).
+
+**Needs your judgment:**
+1. `references/` total size (~2,000 lines) — comfortable with on-demand loading, but say the
+   word and I'd cut worked examples first.
+2. The frontmatter description was tightened for trigger matching — check it still triggers
+   on the phrasings you care about.
+3. examples/ contains synthetic "student data" and an intentionally flawed memo — confirm
+   you're happy shipping that publicly (it's clearly labeled synthetic).
+4. Seven citation URLs were unverifiable due to paywalls/bot-blocks (existence confirmed via
+   DOI redirects/PubMed; see research/overnight-2026-07-02/citation-verification.md).
+5. NOTICE (no-AI-training preference) was left untouched.
+
+---
+
 Orchestrator: Claude Fable 5. Subagents: Claude Sonnet (research/critique/implementation),
 local Ollama models (synthesis, adversarial review). Branch:
 `fable5/overnight-upgrade-2026-07-02`. All work ships as commits on this branch + a draft PR.

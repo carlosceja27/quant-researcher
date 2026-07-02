@@ -107,7 +107,7 @@ column headers while skipping the description and ImportId rows.
 Include all of the following:
 
 1. **Software and versions:** State the platform and package versions used, e.g., "Analyses were
-   conducted using Python 3.14 with pandas 2.x, scipy 1.x, statsmodels 0.x, and pingouin 0.6.x
+   conducted using Python 3.14 with pandas 3.x, scipy 1.18, statsmodels 0.14, and pingouin 0.6
    (as of 2026-07)." Print exact versions at runtime: `import scipy; print(scipy.__version__)`.
 2. **Alpha level:** State the criterion used (default *α* = .05) and any adjustment for multiple
    comparisons (Holm correction for confirmatory families; Benjamini-Hochberg FDR for exploratory
@@ -252,13 +252,13 @@ Italicize all inferential and descriptive statistical symbols in Markdown using 
 |---|---|---|---|
 | t | `*t*` | F | `*F*` |
 | p | `*p*` | r | `*r*` |
-| d | `*d*` | β | `*β*` |
-| M | `*M*` | SD | `*SD*` |
-| N | `*N*` | n | `*n*` |
-| R² | `*R*²` | η² | η² (Greek, not italicized) |
+| d | `*d*` | M | `*M*` |
+| SD | `*SD*` | N | `*N*` |
+| n | `*n*` | R² | `*R*²` |
 
-Do not italicize Greek letters used as population parameters (μ, σ, α when it means significance
-level, ω). Do italicize Latin-letter statistics (*t*, *F*, *p*, *r*, *d*, *M*, *SD*, *N*, *n*).
+Do not italicize Greek letters (β, η², μ, σ, ω, and α when it means the significance level) —
+per APA 7, Greek symbols are set in roman type. Do italicize Latin-letter statistics
+(*t*, *F*, *p*, *r*, *d*, *M*, *SD*, *N*, *n*).
 
 ### Leading-Zero Rule
 
@@ -269,7 +269,7 @@ Omit the leading zero for statistics that are bounded between −1 and 1 (cannot
 | *p* = .03 | *p* = 0.03 |
 | *r* = .45 | *r* = 0.45 |
 | η² = .12 | η² = 0.12 |
-| *β* = .38 | *β* = 0.38 |
+| β = .38 | β = 0.38 |
 
 Use a leading zero for statistics that can exceed 1.0 (e.g., *M* = 0.74, *SD* = 1.23).
 
@@ -296,7 +296,7 @@ Use these exact formats for each test type:
 | One-way *F* | *F*(df₁, df₂) = value, *p* = .xxx | *F*(2, 87) = 4.31, *p* = .016 |
 | χ² with N | χ²(df, *N* = n) = value, *p* = .xxx | χ²(3, *N* = 120) = 9.42, *p* = .024 |
 | Pearson *r* | *r*(df) = value, *p* = .xxx | *r*(58) = .34, *p* = .007 |
-| Regression *β* | *β* = value, *t*(df) = value, *p* = .xxx | *β* = .42, *t*(94) = 3.18, *p* = .002 |
+| Regression β | β = value, *t*(df) = value, *p* = .xxx | β = .42, *t*(94) = 3.18, *p* = .002 |
 
 ### Effect Size + CI Inline Format
 
@@ -314,7 +314,7 @@ Use `pingouin` for *d*, η², *r* with CIs. Use bootstrap (B ≥ 5,000) when no 
 exists. Report CIs to 2 decimal places matching the effect size.
 
 Full inline example:
-> Visual media consumption was positively associated with engagement (*β* = .42, *t*(94) = 3.18,
+> Visual media consumption was positively associated with engagement (β = .42, *t*(94) = 3.18,
 > *p* = .002), a medium effect (*d* = 0.52, 95% CI [0.11, 0.93]).
 
 ### Table Rules

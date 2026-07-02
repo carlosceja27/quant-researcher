@@ -249,7 +249,7 @@ One or more cells < 1, or < 80% cells ≥ 5:
 ```
 
 Effect size for chi-squared: Cramér's V (see effect-sizes-and-power.md,
-Section 4). Report V with 95% CI.
+Section 1.4). Report V with 95% CI.
 
 ---
 
@@ -459,7 +459,7 @@ effect (a×b), 95% bootstrap CI for indirect effect.
 - Continuous outcomes only. Binary or ordinal DV: use R `mediation` package
   or R PROCESS (Hayes).
 - Moderated mediation (X×W → M → Y): pingouin does not support moderation.
-  Use R PROCESS (Model 7, 8, 14, 58...) or R `mediation::mediationMSM`.
+  Use R PROCESS (Model 7, 8, 14, 58...) or the R `mediation` package.
 - Bootstrap p-value for indirect effect in pingouin "should be interpreted
   with caution" (not conditioned on true null; seed-dependent).
 - Always double-check pingouin results: "still under heavy development and

@@ -4,7 +4,8 @@ Conventions every file in this release follows; future edits should preserve the
 
 1. **Progressive disclosure:** SKILL.md holds decisions and 1–2-line rules with pointers;
    references/ files hold mechanisms, tables, templates, and worked examples. SKILL.md
-   budget ≤ ~300 lines (currently 301 incl. version line).
+   budget ≤ ~300 lines (shipped at 315 — the overrun is the construct→column mapping rule
+   and the reconciliation rule, both added because the E2E test failed without them).
 2. **Pointer names are load-bearing:** the five references/ filenames are cited from
    SKILL.md (Steps 0, 3, 4, 5, 6, Interaction Style, Reference Files section). Renaming any
    file requires touching SKILL.md.
@@ -30,5 +31,8 @@ Conventions every file in this release follows; future edits should preserve the
 7. **Voice:** second-person imperative, mechanism-first explanations, tables where they
    compress, no hedging filler. Cross-platform constraint: Markdown only, no shipped scripts
    (all analysis code is generated inline at run time).
+7b. **Notation convention:** Latin-letter statistics italicized (*t*, *F*, *p*, *r*, *d*,
+   *M*, *SD*, *N*, *n*); Greek symbols (β, η², α, ω) set roman per APA 7 — applied
+   consistently across all files.
 8. **Versioning:** SKILL.md frontmatter `version:` + CHANGELOG.md are the two version
    surfaces and must move together.

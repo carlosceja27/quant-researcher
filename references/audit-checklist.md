@@ -102,7 +102,7 @@ association with the DV; it reflects a mathematical artifact of multicollinearit
 as a finding is a misinterpretation.
 
 **Remediation:** Compute the bivariate correlation matrix before regression. Flag all variables
-where |*r*| < .10 but |*β*| > .15 in the model. Describe the pattern in the Results section
+where |*r*| < .10 but |β| > .15 in the model. Describe the pattern in the Results section
 with the suppression mechanism explained. Do not present suppressor coefficients as predictors
 unless you can provide strong theoretical justification.
 
