@@ -23,17 +23,21 @@ population ES). Hedges' g applies a correction factor:
 
 > g = d × (1 − 3 / (4(n1 + n2 − 2) − 1))
 
-pingouin returns both d and g from `pingouin.ttest()`. Prefer g for
-publication when n < ~50 per group.
+`pingouin.ttest()` returns Cohen's d; compute Hedges' g separately with
+`pingouin.compute_effsize(x, y, eftype='hedges')`. Prefer g for publication
+when n < ~50 per group.
 
-**Python call:**
+**Python call (column names verified against pingouin 0.6.1):**
 
 ```python
 result = pingouin.ttest(group1, group2, alternative='two-sided')
-# Returns: T, dof, alternative, p-val, CI95%, cohen-d, BF10, power
+# Returns columns: T, dof, alternative, p_val, CI95, cohen_d, power, BF10
+# NOTE: CI95 is the CI on the MEAN DIFFERENCE, not on d.
 ```
 
-CI on d: pingouin computes it via the noncentral t-distribution (closed form).
+CI on d: use `pingouin.compute_esci(stat=d, nx=n1, ny=n2, eftype='cohen')`
+(noncentral-t based, closed form). Do not report the ttest `CI95` column as
+an effect-size CI.
 
 ---
 
@@ -54,8 +58,9 @@ of 0.06 in a factorial design is a smaller real-world effect than it looks.
 
 **ω² is preferred for η² when reporting to journals** because η² is a biased
 estimator of population variance explained, especially in small samples.
-pingouin `anova()` and `rm_anova()` return η² and partial η² directly. ω² can
-be derived from the ANOVA table:
+pingouin `anova()` and `rm_anova()` return partial η² (`np2` column); plain η²
+follows from the detailed SS table (SS_effect / SS_total). ω² can be derived
+from the ANOVA table:
 
 > ω² = (SS_effect − df_effect × MS_error) / (SS_total + MS_error)
 
@@ -64,12 +69,15 @@ where MS_error = SS_error / df_error.
 **Python calls:**
 
 ```python
-aov = pingouin.anova(data, dv, between, detailed=True)   # η², partial η²
-rm  = pingouin.rm_anova(data, dv, within, subject)       # partial η², GG/HF
+aov = pingouin.anova(data, dv, between, detailed=True)   # SS table + np2
+rm  = pingouin.rm_anova(data, dv, within, subject,
+                        correction=True)  # ng2 default (effsize='np2' for
+                                          # partial η²), eps, p_GG_corr
 ```
 
-CI on η² / partial η²: via noncentral F distribution. pingouin returns these.
-For ω², bootstrap if no closed-form CI is available from your library.
+CI on η² / partial η²: pingouin does NOT return these (verified on 0.6.1) —
+compute via noncentral-F inversion, bootstrap (B ≥ 5,000), or R
+`effectsize::eta_squared(ci = .95)`. For ω², bootstrap.
 
 ---
 
@@ -81,7 +89,7 @@ Pearson r measures linear association (−1 to +1).
 
 > z = atanh(r), SE = 1/√(n−3), CI: tanh(z ± 1.96/√(n−3))
 
-**Python call (scipy ≥ 3.12):**
+**Python call (SciPy ≥ 1.9; verified with SciPy 1.18):**
 
 ```python
 result = scipy.stats.pearsonr(x, y)
@@ -89,8 +97,8 @@ r, p   = result.statistic, result.pvalue
 ci     = result.confidence_interval(confidence_level=0.95)  # Fisher-z based
 ```
 
-For Python < 3.12 or for Spearman r: use `pingouin.corr(x, y)` which returns
-r, CI95%, and p for both Pearson and Spearman via Fisher-z.
+For older SciPy or for Spearman r: use `pingouin.corr(x, y)` which returns
+r, its 95% CI (`CI95` column), and p for both Pearson and Spearman via Fisher-z.
 
 **Spearman ρ:** same Fisher-z CI formula applies approximately. Use
 `pingouin.corr(x, y, method='spearman')`.
@@ -167,11 +175,11 @@ domain-specific meta-analytic benchmarks.
 
 | Effect size | Closed-form CI? | Method | Python call |
 |---|---|---|---|
-| Cohen's d / Hedges' g | Yes | Noncentral t | `pingouin.ttest()` CI95% column |
-| η² (one-way) | Yes (approx) | Noncentral F | `pingouin.anova()` η²p CI |
-| Partial η² | Yes (approx) | Noncentral F | `pingouin.rm_anova()` or `anova()` |
+| Cohen's d / Hedges' g | Yes | Noncentral t | `pingouin.compute_esci(stat=d, nx, ny)` — NOT the ttest `CI95` column (that is the mean-difference CI) |
+| η² (one-way) | Yes (approx) | Noncentral F | Manual noncentral-F or bootstrap; pingouin gives the point estimate only |
+| Partial η² | Yes (approx) | Noncentral F | Manual noncentral-F or bootstrap; R `effectsize::eta_squared(ci=.95)` |
 | ω² | No clean formula | Bootstrap (B ≥ 5,000) | Manual or R `effectsize::omega_squared()` |
-| Pearson r | Yes | Fisher-z | `scipy.stats.pearsonr(...).confidence_interval()` (scipy ≥ 3.12) or `pingouin.corr()` |
+| Pearson r | Yes | Fisher-z | `scipy.stats.pearsonr(...).confidence_interval()` (SciPy ≥ 1.9) or `pingouin.corr()` |
 | Spearman ρ | Yes (approx) | Fisher-z | `pingouin.corr(method='spearman')` |
 | Cramér's V | No clean formula | Bootstrap (B ≥ 5,000) | Manual bootstrap |
 | Odds Ratio | Yes (Wald) | exp(β ± 1.96 SE) | `np.exp(result.conf_int())` |
@@ -181,7 +189,7 @@ domain-specific meta-analytic benchmarks.
 When bootstrapping, use B ≥ 5,000 for final reported CIs; set and print seed.
 Percentile bootstrap is the default (report explicitly). BCa is theoretically
 second-order accurate but can underperform percentile in small samples
-(Pustejovsky, 2024; see test-selection.md Section 9).
+(Pustejovsky, 2025; see test-selection.md Section 9).
 
 ---
 
@@ -248,7 +256,7 @@ from scipy.stats import power as sp_power
 # returns estimated power from simulation
 ```
 
-`scipy.stats.power` (added in SciPy 1.15, January 2025; as of SciPy 1.18.0,
+`scipy.stats.power` (added in SciPy 1.14; verified present in SciPy 1.18.0,
 current 2026-07): more flexible than statsmodels for non-standard tests;
 requires more setup. Appropriate for tests not covered by statsmodels closed-
 form formulae.
@@ -334,9 +342,9 @@ materials.
 2. Hoenig, J. M., & Heisey, D. M. (2001). The abuse of power: The pervasive fallacy of power calculations for data analysis. *The American Statistician, 55*(1), 19–24. (Cited in audit-statistical-correctness W4.)
 3. Lakens, D. (2022). Sample size justification. *Collabra: Psychology, 8*(1), 33267. https://online.ucpress.edu/collabra/article/8/1/33267/120491/Sample-Size-Justification
 4. Gelman, A., & Carlin, J. (2014). Beyond power calculations. *Perspectives on Psychological Science*. https://sites.stat.columbia.edu/gelman/research/published/retropower_final.pdf
-5. Pustejovsky, J. E. (2024). Bootstrap confidence interval variations. https://jepusto.com/posts/Bootstrap-CI-variations/
-6. Xu, M., et al. (2024). Bootstrap confidence intervals: A comparative simulation study. *arXiv:2404.12967*. https://arxiv.org/html/2404.12967v1
+5. Pustejovsky, J. E. (2025, January 15). Bootstrap confidence interval variations. https://jepusto.com/posts/Bootstrap-CI-variations/
+6. Justus, V. L., Rodrigues, V. B., & Sousa, A. R. S. (2024). Bootstrap confidence intervals: A comparative simulation study. *arXiv:2404.12967*. https://arxiv.org/abs/2404.12967
 7. An evaluation of reproducibility and errors in G*Power (2024). *medRxiv*. https://www.medrxiv.org/content/10.1101/2024.07.15.24310458.full.pdf
-8. SciPy 1.15.0 Release Notes — `scipy.stats.power` added. https://scipy.github.io/devdocs/release/1.15.0-notes.html
+8. SciPy 1.14.0 Release Notes — `scipy.stats.power` added. https://docs.scipy.org/doc/scipy/release/1.14.0-notes.html
 9. pingouin 0.6.1 documentation — effect sizes, ttest, anova. https://pingouin-stats.org/
 10. JASP statistics — https://jasp-stats.org/ | jamovi — https://www.jamovi.org/

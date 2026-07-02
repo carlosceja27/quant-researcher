@@ -116,7 +116,8 @@ you plan to run:
 2. **Sensitivity analysis (replaces post-hoc power):** Report the smallest
    effect detectable at 80% power given actual n (`statsmodels.stats.power`).
    Never compute post-hoc power from observed effect sizes — it is
-   mathematically equivalent to restating the p-value (p = .05 → power = 50%).
+   mathematically equivalent to restating the p-value (for a two-sided test,
+   p = .05 implies observed power ≈ 50%).
 3. **Normality:** Shapiro-Wilk on RESIDUALS (not the raw DV for regression);
    pair with a Q-Q plot. Over-sensitive at n > ~200 — decide visually. Do NOT
    auto-switch to nonparametric on p < .05; prefer Welch or robust methods.
@@ -148,9 +149,10 @@ precedes the code block.
 stochastic steps; print the seed and Python/package versions at output top.
 
 For each test report: statistic, df, exact p; effect size + 95% CI (mandatory
-for primary/secondary; `pingouin` returns d/η²/r with CIs; bootstrap B ≥ 5000
-when no closed form; see `references/effect-sizes-and-power.md`); and the n
-used in that test (may differ from total N under listwise deletion).
+for primary/secondary; d-CI via `pingouin.compute_esci`, r-CI via
+`pingouin.corr`; bootstrap B ≥ 5000 when no closed form; see
+`references/effect-sizes-and-power.md`); and the n used in that test (may
+differ from total N under listwise deletion).
 
 **Multiple comparisons:** Count all tests before running any. Confirmatory
 families → Holm (uniformly better than Bonferroni). Exploratory simultaneous
@@ -274,7 +276,7 @@ a single `.py` or `.qmd` artifact so numbers remain traceable after the session.
 | All arithmetic | Python (`scipy.stats`, `statsmodels`, `numpy`, `pandas`) | Never compute statistics via LLM reasoning |
 | SAV files | `pyreadstat.read_sav(path)` → `(df, meta)` | `meta.variable_value_labels` detects the N/A recode; `pd.read_spss` drops labels |
 | XLSX files | `pd.read_excel(path)` | Apply the same Qualtrics skiprows inspection as for CSV |
-| Effect sizes + CIs, α, Welch ANOVA, mediation | `pingouin` | Returns d/η²/r with 95% CIs; continuous-outcome mediation only |
+| Effect sizes + CIs, α, Welch ANOVA, mediation | `pingouin` | d-CI via `compute_esci`, r-CI via `corr`; η²p is point-estimate only; continuous-outcome mediation only |
 | Power analysis | `statsmodels.stats.power`; simulation via `scipy.stats` | Use for sensitivity analysis and a-priori planning — never post-hoc power |
 | Seeds and versions | `numpy.random.default_rng(seed)`; print versions at top | Required for computational reproducibility |
 | Visualizations | Python (`matplotlib`, `seaborn`) | Box plots, residual plots, Q-Q plots, scatterplots |

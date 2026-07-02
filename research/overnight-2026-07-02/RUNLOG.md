@@ -160,3 +160,75 @@ and all five reference pointers intact). Results:
   2026-05-03 from the initial-commit date).
 - D10: Implementer sourcing discipline held — agents cited author-year WITHOUT URL where
   briefs listed no fetched URL (Cohen 1988; Hoenig & Heisey 2001) rather than inventing links.
+
+## Phase 6 — Adversarial verification (round 1 complete)
+
+Reviewers: gpt-oss:120b (5 flags) and gemma4:31b-mlx (6 flags, verdict "REJECTED") on the full
+skill content. Every flag re-verified against the installed libraries (scipy 1.18 / statsmodels
+0.14.6 / pingouin 0.6.1) and fetched primary sources before acceptance.
+
+### Accepted (real errors, fixed)
+1. `statsmodels.formula.api.orderlogit` does not exist (gpt-oss #1) — verified absent; fixed to
+   `statsmodels.miscmodels.ordinal_model.OrderedModel(distr='logit')` in test-selection.md.
+2. `chi2_contingency` return description wrong (gpt-oss #3) — verified; fixed to the result-object
+   fields (.statistic/.pvalue/.dof/.expected_freq).
+3. "scipy ≥ 3.12" version confusion (gemma #2) — real typo by implementer; fixed to "SciPy ≥ 1.9"
+   after confirming pearsonr CI landed in SciPy 1.9.0 (release notes PR #15586, fetched).
+4. Yuen-test tooling note vague/misleading (gpt-oss #5, partially) — fixed to the honest R
+   `WRS2::yuen` / manual-construction path. NOTE: gpt-oss's own suggested fix
+   (`pingouin.ttest(trimmed=True)`) was itself a hallucination — no such parameter (verified).
+5. Post-hoc power parenthetical over-strong (gpt-oss #4) — softened to "for a two-sided test,
+   p = .05 implies observed power ≈ 50%".
+6. Citation metadata errors (gemma #5, half-right) — both flagged sources EXIST (fetched), but
+   Pustejovsky post is 2025-01-15 (was cited 2024) and arXiv:2404.12967 is by Justus, Rodrigues
+   & Sousa (was cited "Xu, M., et al."). Both corrected in two files.
+
+### Rejected (false positives, documented per protocol)
+1. gemma #1 "`statsmodels.imputation.mice` does not exist → use sklearn IterativeImputer" —
+   FALSE: MICE/MICEData import and run on statsmodels 0.14.6. Classic stale-cutoff verdict.
+2. gemma #3 "`scipy.stats.power` does not exist" [self-labeled STALENESS-RISK] — FALSE:
+   present in scipy 1.18 (added 1.15, Jan 2025; release notes fetched by Phase 3 brief).
+3. gpt-oss #2 "pearsonr CI takes `alpha`, not `confidence_level`" — FALSE: signature verified
+   as `confidence_interval(confidence_level=0.95, method=None)`.
+4. gemma #4/#6 (Mann-Whitney escape-hatch guardrail missing) — already addressed verbatim in
+   test-selection.md Section 3a ("not as a normality-violation escape hatch"); reviewer misread.
+5. gemma's overall "REJECTED" verdict — overturned: 2 of its 3 "critical API hallucinations"
+   were its own stale knowledge.
+
+### Orchestrator-found issues (beyond both reviewers; fixed)
+- `pingouin.ttest()` CI95 column is the MEAN-DIFFERENCE CI, not the CI on d — file claimed
+  otherwise; fixed to `compute_esci` in 3 places (effect-sizes, test-selection, SKILL.md).
+- `pingouin.anova`/`welch_anova` return η²p POINT ESTIMATES only (no CI) — "pingouin returns
+  these [CIs]" claim fixed; bootstrap/R effectsize path documented.
+- No Hedges' g column in `pingouin.ttest()` — fixed to `compute_effsize(eftype='hedges')`.
+- pingouin 0.6.1 column names are `p_val`/`CI95`/`cohen_d` (older `p-val`/`CI95%`/`cohen-d`
+  in file comment) — fixed, marked verified-on-0.6.1.
+
+### Round 2 (complete) — three independent checks
+
+(a) **gpt-oss focused pass** on the three zero-flag files: all three clean — round-1 silence
+was not attention dilution.
+
+(b) **Executable API sweep**: every prescribed Python call run in the venv — 23/24 PASS.
+The failure (pg.rm_anova on 2-level within designs, pingouin 0.6.1) led to three fixes:
+rm_anova return description corrected (ng2 default + eps + p_GG_corr; effsize='np2' option;
+Mauchly output requires correction=True; no HF-corrected p in pingouin — R afex/JASP pointer);
+a new "2 within-levels → paired t-test" rule (sphericity undefined at k=2, rm_anova errors);
+mixed_anova output corrected to np2+eps.
+
+(c) **Citation sweep** (Sonnet agent, 103 fetches, 39 unique URLs): 0 broken, 24 OK,
+7 unverifiable (paywall/bot-block — all confirmed real via DOI redirects/PubMed), and
+**8 MISATTRIBUTED — all corrected**: Jung et al. 2019 (was "Nooraee"); West 2011 editorial
+(was "MacKinnon 2015"); Li et al. 2023 (was "Nguyen"); Pesigan & Cheung 2023 real paper is in
+Behav Res Methods, PMID 37550469 (footer URL had pointed at Schoemann et al. 2024 — now both
+cited correctly); scipy.stats.power added in SciPy **1.14** not 1.15 (adjudicated by
+orchestrator fetch of 1.14.0 notes — the Phase 3 tooling brief was wrong here); Hong et al.
+2020 (was "Curran 2016"); Leys et al. 2018 correct cite is JESP 74 with DOI (PMC link had
+pointed at Lakshmi & Sajesh 2024 — both now cited); Bakker & Wicherts 2014 (was "John et al.
+2012/2014"). Three scrambled in-text statistics re-anchored to verified quotes: 41% df-
+discrepancy → Bakker & Wicherts 2014 (fetched, quoted); 38% self-admission → John et al. 2012
+(verified via quotation inside B&W); 36.1% IER flag rate → Hong et al. 2020 (fetched, quoted).
+
+### Convergence declaration
+Round 2's fixes were all verified at source (executed code / fetched pages) as they were made;
+a third critique round would re-review verified material. Phase 6 converged.

@@ -67,7 +67,9 @@ How many groups / time points?
   inflates Type I error unpredictably (Delacre et al., 2017).
 - Effect size: Cohen's d (pooled-SD denominator for balanced designs;
   Welch-consistent/unpooled denominator when groups are unbalanced — see
-  Section 8). Report with 95% CI via `pingouin.ttest()`.
+  Section 8). Report with 95% CI via `pingouin.compute_esci(stat=d, nx, ny)`
+  — the `CI95` column of `pingouin.ttest()` is the mean-difference CI, not
+  the CI on d.
 
 **Heavy tails or confirmed outliers → Yuen's trimmed-means t-test.**
 
@@ -95,8 +97,8 @@ or stochastic dominance → Mann-Whitney U.**
 
 **Default: Welch's one-way ANOVA.**
 
-- `pingouin.welch_anova(data, dv, between)` — returns F, df (fractional),
-  p, and η² with CI.
+- `pingouin.welch_anova(data, dv, between)` — returns F, fractional dfs,
+  p, and partial η² (`np2`, point estimate; bootstrap for a CI).
 - Classical one-way ANOVA (`scipy.stats.f_oneway`) assumes equal variances
   and equal-ish n; prefer Welch when groups are unbalanced or SD ratios > 1.5.
 - Post-hoc pairwise tests: use Holm-corrected Welch t-tests
@@ -128,19 +130,24 @@ pre-specified contrasts; BH-FDR for exploratory post-hoc sets.
 
 ## Section 4b — Repeated-measures ANOVA / mixed designs
 
-**RM-ANOVA via pingouin:**
+**RM-ANOVA via pingouin (behavior verified on 0.6.1):**
 
 ```python
-pingouin.rm_anova(data, dv, within, subject)
+pingouin.rm_anova(data, dv, within, subject, correction=True, detailed=True)
 ```
 
-Returns F, df, p, η² (partial), and the Greenhouse-Geisser (GG) and
-Huynh-Feldt (HF) epsilon values.
+Returns F, dfs, uncorrected p, GG-corrected p (`p_GG_corr`), generalized η²
+(`ng2`, the default — pass `effsize='np2'` for partial η²), epsilon (`eps`),
+and Mauchly's test (`W_spher`, `p_spher`) when `correction=True`.
 
-**Sphericity (Mauchly's W):** pingouin `rm_anova` reports Mauchly's W
-automatically. If Mauchly p < .05, apply the GG correction: use
-ε × df for all df in the F-ratio. The GG correction is conservative;
-HF is less conservative and preferred when ε > 0.75. pingouin returns both.
+**Two within-levels only → use a paired t-test instead** (`pingouin.ttest(x,
+y, paired=True)`): sphericity is undefined at k = 2, the paired t is exactly
+equivalent, and `rm_anova` errors on 2-level designs under pingouin 0.6.1.
+
+**Sphericity (Mauchly's W):** If Mauchly p < .05, report the GG-corrected p.
+The GG correction is conservative; HF is less conservative and preferred when
+ε > 0.75 — pingouin outputs only the GG-corrected p, so compute HF in R
+(`afex`) or JASP if you need it.
 Report: "Sphericity was violated (Mauchly's W = x, p = y); degrees of
 freedom were corrected using the Greenhouse-Geisser correction (ε = z)."
 
@@ -150,7 +157,7 @@ freedom were corrected using the Greenhouse-Geisser correction (ε = z)."
 pingouin.mixed_anova(data, dv, within, between, subject)
 ```
 
-Reports η² and partial η² for each effect. Apply GG correction to
+Reports partial η² (`np2`) and ε for each effect. Apply GG correction to
 within-subjects effects if sphericity is violated.
 
 **Complex random structures → R or Python wrappers:**
@@ -176,9 +183,10 @@ non-normal (binary, count), `statsmodels.MixedLM` is insufficient:
   caveat as above — not a median test unless shapes are equal).
 - Correlation with another ordinal variable: Spearman's ρ
   (`scipy.stats.spearmanr`).
-- Regression with predictors: ordinal logistic regression
-  (`statsmodels.formula.api.orderlogit`) — returns proportional-odds
-  coefficients; check the proportional-odds assumption.
+- Regression with predictors: ordinal logistic regression via
+  `statsmodels.miscmodels.ordinal_model.OrderedModel(y, X, distr='logit')` —
+  returns proportional-odds coefficients; check the proportional-odds
+  assumption.
 
 **Multi-item composite (≥ 4 items from same construct):** may be treated as
 interval for parametric tests. The aggregation toward normality via CLT
@@ -228,8 +236,9 @@ coefficients. Check standardized deviance residuals (most should be ±2).
 
 - ≥ 80% of expected cell counts ≥ 5.
 - No expected cell count < 1.
-- Check: `scipy.stats.chi2_contingency(table)` returns observed, expected,
-  χ², p, and df.
+- Check: `scipy.stats.chi2_contingency(table)` returns a result object with
+  `.statistic` (χ²), `.pvalue`, `.dof`, and `.expected_freq` — inspect
+  `.expected_freq` for the cell-count conditions above.
 
 ```
 All conditions met → report χ²(df, N = n) = x, p = y, Cramér's V
@@ -304,9 +313,11 @@ Use when ICC > 0.05 and clusters are identifiable in the data (see below).
 **Trimmed means (Yuen's t-test):**
 
 Use 20% trimming for heavy-tailed distributions confirmed by Q-Q plot.
-Not in base scipy/statsmodels as of 2026-07; implement via
-`scipy.stats.trim_mean` or the `pingouin` roadmap. Report clearly that
-the estimand is the trimmed mean, not the full mean.
+No maintained full Yuen implementation exists in scipy, statsmodels, or
+pingouin as of 2026-07: use R `WRS2::yuen`, or construct it manually —
+trimmed means via `scipy.stats.trim_mean` with a winsorized-variance
+standard error. Report clearly that the estimand is the trimmed mean,
+not the full mean.
 
 **Bootstrap CIs (percentile vs BCa):**
 
@@ -319,7 +330,7 @@ indirect effects in mediation, custom effect sizes).
   bootstrap distribution. Adequate for most social-science applications.
 - **BCa (bias-corrected and accelerated):** theoretically second-order
   accurate. However, simulation evidence is mixed: BCa can underperform
-  percentile in small samples (Pustejovsky, 2024; Xu et al., 2024;
+  percentile in small samples (Pustejovsky, 2025; Justus et al., 2024;
   PMC6797821, 2019). Use BCa when explicitly required by a method's
   documentation; otherwise percentile is defensible and more stable.
 - Whichever method you use, report it explicitly: "95% percentile bootstrap
@@ -515,12 +526,13 @@ a replacement, when:
 ## Key sources
 
 1. Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's t-test instead of Student's t-test. *International Review of Social Psychology, 30*(1), 92–101. https://rips-irsp.com/articles/10.5334/irsp.82
-2. Pustejovsky, J. E. (2024). Bootstrap confidence interval variations. https://jepusto.com/posts/Bootstrap-CI-variations/
-3. Xu, M., et al. (2024). Bootstrap confidence intervals: A comparative simulation study. *arXiv:2404.12967*. https://arxiv.org/html/2404.12967v1
-4. Nooraee, N., et al. (2019). Comparison of bootstrap CI methods for GSCA. *Frontiers in Psychology, 10*, 2215. https://pmc.ncbi.nlm.nih.gov/articles/PMC6797821/
-5. MacKinnon, D. P., et al. (2015). Causal inference in cross-sectional and longitudinal mediational models. https://pmc.ncbi.nlm.nih.gov/articles/PMC4833088/
-6. Nguyen, T. Q., et al. (2023). A brief primer on regression-based causal mediation analysis. https://pmc.ncbi.nlm.nih.gov/articles/PMC10368791/
-7. Pesigan, I. J. A., & Cheung, S. F. (2023). Best practices for testing mediation models with missing data. https://pmc.ncbi.nlm.nih.gov/articles/PMC11625877/
+2. Pustejovsky, J. E. (2025, January 15). Bootstrap confidence interval variations. https://jepusto.com/posts/Bootstrap-CI-variations/
+3. Justus, V. L., Rodrigues, V. B., & Sousa, A. R. S. (2024). Bootstrap confidence intervals: A comparative simulation study. *arXiv:2404.12967*. https://arxiv.org/abs/2404.12967
+4. Jung, K., Lee, J., Gupta, V., & Cho, G. (2019). Comparison of bootstrap confidence interval methods for GSCA using a Monte Carlo simulation. *Frontiers in Psychology, 10*, 2215. https://pmc.ncbi.nlm.nih.gov/articles/PMC6797821/
+5. West, S. G. (2011). Editorial: Introduction to the special section on causal inference in cross sectional and longitudinal mediational models. *Multivariate Behavioral Research, 46*(5), 812–815. https://pmc.ncbi.nlm.nih.gov/articles/PMC4833088/
+6. Li, Y., Yoshida, K., Kaufman, J. S., & Mathur, M. B. (2023). A brief primer on conducting regression-based causal mediation analysis. *Psychological Trauma, 15*(6), 930–938. https://pmc.ncbi.nlm.nih.gov/articles/PMC10368791/
+7. Pesigan, I. J. A., & Cheung, S. F. (2023). Monte Carlo confidence intervals for the indirect effect with missing data. *Behavior Research Methods.* https://pubmed.ncbi.nlm.nih.gov/37550469/
+7b. Schoemann, A. M., Moore, E. W. G., & Yagiz, G. (2024). How and why to follow best practices for testing mediation models with missing data. *International Journal of Psychology.* https://pmc.ncbi.nlm.nih.gov/articles/PMC11625877/
 8. Rohrer, J. M. (2024). Causal inference for psychologists. *Social and Personality Psychology Compass*. https://compass.onlinelibrary.wiley.com/doi/10.1111/spc3.12948
 9. Keysers, C., Gazzola, V., & Wagenmakers, E.-J. (2020). Using Bayes factor hypothesis testing to establish evidence of absence. *Nature Neuroscience, 23*, 788–799. https://pmc.ncbi.nlm.nih.gov/articles/PMC7610527/
 10. Tendeiro, J. N., et al. (2024). Diagnosing the misuse of the Bayes factor. *Advances in Methods and Practices in Psychological Science*. https://journals.sagepub.com/doi/10.1177/25152459231213371

@@ -149,7 +149,8 @@ case can flip sign, significance, or direction.
 
 **Why it matters:** Influential observations are not necessarily outliers on any single variable;
 they can be leverage points that dominate the regression fit. Silent deletion inflates Type I
-error (John et al., 2014: 38% of researchers admitted post-hoc exclusion).
+error (John et al., 2012: 38% of surveyed researchers admitted deciding to
+exclude data after looking at the impact of doing so).
 
 **Remediation:** Refit the model with and without flagged cases. Report both. If results differ
 in significance or direction, the analysis is sensitive to those observations — say so explicitly.
@@ -256,8 +257,9 @@ scale means and analyses.
 Use the R `careless` package for LS and IRV, or implement in Python with `pandas` groupby.
 
 **Why it matters:** Careless responding inflates measurement error, suppresses reliability, and
-distorts factor structure. One study found 36.1% of respondents flagged by a multi-index IER
-battery (Curran, 2016). Predictive validity improved substantially after removal.
+distorts factor structure. In a 48,448-respondent assessment, a four-index IER battery (MAD,
+IRV, longstring, l_z) flagged 36.1% of the sample (Hong et al., 2020); multi-index batteries
+reached higher sensitivity than any single index at controlled specificity.
 
 **Remediation:** Report the number flagged by each index and the overlap. Do not automatically
 exclude — run a sensitivity analysis. Report results with and without flagged respondents. If
@@ -373,9 +375,10 @@ as "we excluded 4 participants who failed the attention check" are not reproduci
 each exclusion is expressed as a code statement with before/after row counts printed.
 
 **Why it matters:** Prose-only exclusion records cannot be reproduced — a third party cannot
-confirm which rows were dropped or whether the criterion was applied correctly. John et al. (2014)
-found 41% of articles claiming no exclusions showed degrees-of-freedom evidence of unreported
-removal.
+confirm which rows were dropped or whether the criterion was applied correctly. Bakker &
+Wicherts (2014) found that 41% (14 of 34) of the articles they checked contained at least one
+discrepancy between the reported sample size and the reported degrees of freedom — evidence of
+unreported removal.
 
 **Remediation:** Every exclusion must be a code statement:
 
@@ -449,9 +452,11 @@ cannot be completed in Critique mode."
 ## Key Sources
 
 1. Meade & Craig (2012) — Identifying Careless Responses: https://psycnet.apa.org/record/2012-10015-001
-2. Curran (2016) — Methods of Detecting Insufficient Effort Responding: https://pmc.ncbi.nlm.nih.gov/articles/PMC7047258/
-3. Leys et al. (2018) — Detecting Outliers via Robust Mahalanobis: https://pmc.ncbi.nlm.nih.gov/articles/PMC12035934/
-4. John et al. (2012) — Outlier Removal and Reporting Errors in Psychology: https://pmc.ncbi.nlm.nih.gov/articles/PMC4114807/
+2. Hong, M., Steedle, J. T., & Cheng, Y. (2020). Methods of detecting insufficient effort responding: Comparisons and practical recommendations. *Educational and Psychological Measurement, 80*(2), 312–345. https://pmc.ncbi.nlm.nih.gov/articles/PMC7047258/
+3. Leys, C., Klein, O., Dominicy, Y., & Ley, C. (2018). Detecting multivariate outliers: Use a robust variant of the Mahalanobis distance. *Journal of Experimental Social Psychology, 74*, 150–156. doi:10.1016/j.jesp.2017.09.011 (author-year citation; page not independently fetched)
+3b. Lakshmi, R., & Sajesh, T. A. (2024). A robust distance-based approach for detecting multidimensional outliers. *Journal of Applied Statistics, 52*(6), 1278–1298. https://pmc.ncbi.nlm.nih.gov/articles/PMC12035934/
+4. Bakker, M., & Wicherts, J. M. (2014). Outlier removal and the relation with reporting errors and quality of psychological research. *PLoS One, 9*(9), e103360. https://pmc.ncbi.nlm.nih.gov/articles/PMC4114807/
+4b. John, L. K., Loewenstein, G., & Prelec, D. (2012). Measuring the prevalence of questionable research practices with incentives for truth telling. *Psychological Science, 23*(5), 524–532. (38% figure verified via its quotation in Bakker & Wicherts, 2014)
 5. naniar — mcar_test reference: https://rdrr.io/github/njtierney/naniar/man/mcar_test.html
 6. naniar — Getting Started (CRAN): https://cran.r-project.org/web/packages/naniar/vignettes/getting-started-w-naniar.html
 7. Qualtrics — Understanding Your Dataset: https://www.qualtrics.com/support/survey-platform/data-and-analysis-module/data/download-data/understanding-your-dataset/
