@@ -1,0 +1,162 @@
+# Overnight Upgrade Run Log — 2026-07-02
+
+Orchestrator: Claude Fable 5. Subagents: Claude Sonnet (research/critique/implementation),
+local Ollama models (synthesis, adversarial review). Branch:
+`fable5/overnight-upgrade-2026-07-02`. All work ships as commits on this branch + a draft PR.
+`main` is never touched.
+
+---
+
+## Phase 0 — Setup & safety
+
+- **Branch:** `fable5/overnight-upgrade-2026-07-02` created from `main` @ `8d54526` (clean tree).
+- **Remote/auth:** `origin` → github.com/carlosceja27/quant-researcher; `gh` authenticated as
+  carlosceja27 with `repo` scope → branch push + draft PR feasible.
+- **Web:** WebSearch verified live (query "APA JARS quantitative reporting standards" returned
+  apastyle.apa.org/jars et al.). WebFetch available.
+- **Local models (`ollama list`):** gpt-oss:120b, gemma4:31b-mlx / 26b / 12b, deepseek-r1:70b,
+  granite4.1:30b, qwen3.6:35b, and others. Roles: **gpt-oss:120b** = Phase 4 synthesizer +
+  Phase 6 adversary #1; **gemma4:31b-mlx** = Phase 6 adversary #2. Sonnet fallback if ollama
+  fails. Smoke test of gpt-oss:120b launched (async; result recorded below).
+- **Python:** 3.14 system install; `statsmodels` absent → Phase 7 uses a dedicated venv in the
+  session scratchpad (kept out of the repo).
+- **No R** on this machine → skill's guidance may mention R ecosystem but E2E test runs Python.
+
+## Phase 1 — Baseline & architecture map
+
+### What exists (repo @ 8d54526, single commit "Initial public release")
+
+| File | Role |
+|------|------|
+| `SKILL.md` (~235 lines) | Entire skill: frontmatter (name, description — no version), Role, 6-step Workflow, Pitfalls checklist (10 items), Interaction Style, Tool Usage, Reference Files section |
+| `README.md` | Positioning + cross-platform install guide (Claude, ChatGPT, Gemini, Copilot, Cursor) + stale file listing |
+| `LICENSE` | Apache-2.0 |
+| `NOTICE` | Author preference: no AI-training use without permission |
+
+### Defects found at baseline
+
+1. **Dangling pointers (critical):** `SKILL.md` instructs readers to consult
+   `references/test-selection.md` (Step 3) and `references/audit-checklist.md` (Pitfalls
+   section) — **neither file exists in the repo**. Progressive-disclosure architecture is
+   declared but not implemented.
+2. No version string anywhere; no CHANGELOG.
+3. README "Files" section lists only SKILL.md + LICENSE (omits NOTICE, README itself).
+4. No examples/, no tests, no sample run demonstrating the skill works.
+
+### Architecture
+
+Single-file skill with (intended) progressive disclosure into `references/`. Four input-driven
+modes: Audit & Reproduce (data+paper), Analyze (data only), Critique (paper only), Consult
+(question only). Rigid 6-step workflow: Intake → Inspect data → Audit codebook → Check
+assumptions → Run analysis → Interpret/write up → APA format. Depth budget: SKILL.md stays
+lean; methodological depth belongs in references/.
+
+### PRESERVE contract (given verbatim to every subagent)
+
+The following must survive the upgrade unchanged in substance. Do not weaken, remove, or
+re-voice any of it:
+
+- **Persona & voice:** Lead statistician / methodological auditor. Direct about problems.
+  "Protect the user from silent data errors." Concrete, named pitfalls with mechanisms
+  explained (the Qualtrics N/A-coded-as-1 trap; online-behavior-in-offline-DV; suppression
+  effects). Tables used liberally. Second person, imperative instructions.
+- **Modes:** The four-mode intake table (Audit & Reproduce / Analyze / Critique / Consult) and
+  the "state which mode you're in" requirement.
+- **Workflow:** The 6-step sequence, explicitly never skipped or reordered.
+- **Hard guardrails:**
+  1. All arithmetic via executed code (scipy/statsmodels/numpy/pandas) — never LLM mental math.
+  2. Never say "proven"; use reject/fail-to-reject language.
+  3. Never causal language for cross-sectional data.
+  4. Direction + magnitude + effect size reported, not bare p-values.
+  5. Honest, specific limitations; underpowered work framed exploratory/pilot.
+  6. Correct 95% CI interpretation (confidence-procedure phrasing, not probability-of-parameter).
+  7. Flag, don't silently fix, data problems.
+  8. Every number traceable to a re-runnable code block.
+- **Existing content:** The 10-pitfall checklist, the Qualtrics trap callout, suppression-effect
+  and inflated-R² warnings, the interaction-style section (Socratic tutoring, audience scaling),
+  the APA report skeleton, the Tool Usage table.
+- **README:** Cross-platform usage section (ChatGPT/Gemini/Copilot/Cursor instructions) stays.
+- **Scope boundary:** This is a frequentist-first survey/social-science analysis auditor.
+  Additions must serve dataset auditing, corrected analysis, and APA reporting — not turn it
+  into a general ML/data-engineering skill.
+
+### Pre-logged autonomous decisions
+
+| # | Decision | Rationale |
+|---|----------|-----------|
+| D1 | Create the two missing references/ files as mandatory CORE work | They are already load-bearing pointers in SKILL.md |
+| D2 | Treat published state as v1.0.0; ship this pass as **v1.1.0** + new CHANGELOG.md | No version exists; minor bump fits additive, non-breaking change |
+| D3 | Sample E2E run saved to `examples/` in-repo | Nothing in the skill forbids repo outputs; demonstrates the skill works |
+| D4 | gpt-oss:120b = synthesizer/adversary #1; gemma4:31b-mlx = adversary #2 | Free local tokens; Sonnet fallback if unresponsive |
+| D5 | README cross-platform section preserved; only file list + pointers refreshed | Part of the skill's published identity |
+
+---
+
+## Phase 2 — Audit (complete)
+
+Six parallel Sonnet critics, one lens each → `audit-*.md` (6 files, ~110KB). Standout
+[MEANINGFUL] findings: post-hoc power is mandated but discredited; two-stage normality→
+nonparametric switching inflates Type I error; no Welch-by-default; zero multiple-comparison
+handling; Critique mode structurally broken (paper-only input hits "inspect the data");
+pd.read_spss drops the value labels needed for the skill's own #1 pitfall; no compute path for
+α/effect sizes; missingness handling stops at counting; APA notation rules absent; the two
+dangling references/ pointers confirmed as P0.
+
+## Phase 3 — Research (complete)
+
+Six parallel web-enabled Sonnet agents → `brief-*.md` (6 files, ~160KB, ~28-40 fetched sources
+each, all confidence-labeled, dated 2026-07-02). Strong independent convergence with Phase 2 on:
+Welch default (Delacre et al. 2017), post-hoc power removal (Lakens 2014), Holm/BH split by
+confirmatory-exploratory status, MCAR/MAR/MNAR tiers, IER screening indices, verbatim-number and
+anti-sycophancy controls for LLM analysts. Qualtrics skiprows=[1,2] and the N/A-recode mechanism
+were POSITIVELY CONFIRMED against official Qualtrics docs (existing skill content validated).
+
+## Phase 4 — Work order (complete)
+
+gpt-oss:120b synthesized the draft (67,829 tokens in / 7,525 out, ~13 min). Orchestrator review
+found and corrected: (1) fabricated `pingouin.mice` wrapper → statsmodels MICE/R mice;
+(2) un-consolidated 6th references file (notation.md) → folded into apa-report-skeleton.md;
+(3) ~10 [CORE] items silently dropped by the draft (Critique-mode path, Plan mode, severity
+triage, LLM-integrity controls, HC3, ICC trigger, collider/mediation pitfalls, effect-size
+reference card, JARS Participants-flow/Data-Analysis skeleton items) → restored;
+(4) unverified pyprocessmacro recommendation → dropped. Final scope: `WORKORDER.md`.
+Layout decision: 5 references/ files (test-selection, audit-checklist, apa-report-skeleton,
+effect-sizes-and-power, reporting-language).
+
+## Decision log (running)
+
+- [Phase 0] All decisions D1–D5 above adopted.
+- [Phase 4] D6: Machine-draft corrections as listed above (details in WORKORDER "REJECTED /
+  CORRECTED" section). D7: references/ files each end with a short "Key sources" footer citing
+  only URLs the research briefs actually opened — keeps every methodological claim traceable.
+- [Phase 5] File ownership: A=SKILL.md, B=test-selection+effect-sizes-and-power,
+  C=audit-checklist+apa-report-skeleton (reads the skeleton from the immutable base commit to
+  avoid racing A's edits), D=reporting-language+README. Orchestrator: version, CHANGELOG,
+  design record.
+
+## Phase 5 — Implementation (complete)
+
+All four agents finished; orchestrator verified SKILL.md line-by-line against the PRESERVE
+contract (all guardrails, the Qualtrics trap, suppression/R² warnings, modes, Socratic style,
+and all five reference pointers intact). Results:
+
+| File | Lines | Owner |
+|------|-------|-------|
+| SKILL.md | 301 (was 235; incl. version line) | A + orchestrator (version) |
+| references/test-selection.md | 526 | B |
+| references/effect-sizes-and-power.md | 342 | B |
+| references/audit-checklist.md | 460 | C |
+| references/apa-report-skeleton.md | 393 | C |
+| references/reporting-language.md | 266 | D |
+| README.md | 61 (was 43) | D |
+| CHANGELOG.md | new | orchestrator |
+| DESIGN-RECORD.md | new | orchestrator |
+
+- D8: references/ files exceeded WORKORDER's soft line targets (~2,000 lines total). Accepted:
+  the anti-bloat budget binds SKILL.md (301 lines, at target), not the on-demand reference
+  tier; agents documented that the overruns are spec-driven, not padding. Flagged for Carlos:
+  if he prefers thinner references, the worked examples are the first thing to cut.
+- D9: Version bump = SKILL.md frontmatter `version: 1.1.0` + CHANGELOG.md (1.0.0 dated
+  2026-05-03 from the initial-commit date).
+- D10: Implementer sourcing discipline held — agents cited author-year WITHOUT URL where
+  briefs listed no fetched URL (Cohen 1988; Hoenig & Heisey 2001) rather than inventing links.
