@@ -55,6 +55,20 @@ the machine work-order's `pingouin.mice` (fabricated) and a 6th notation.md file
    DOI redirects/PubMed; see research/overnight-2026-07-02/citation-verification.md).
 5. NOTICE (no-AI-training preference) was left untouched.
 
+**Shipping note (git):** The first push was rejected by GitHub's email-privacy protection —
+this clone's git config used your private gmail as the commit email. Nothing was ever
+published with that email (the push was declined outright). Rather than amend or rebase,
+the five logical commits were recreated as ordinary fresh commits (byte-identical final
+tree, identical messages) authored with your GitHub noreply address, on local branch
+`fable5/overnight-upgrade-2026-07-02-r2` cut from origin/main, pushed to the remote as
+`fable5/overnight-upgrade-2026-07-02`. The original local chain is preserved untouched
+under the local branch name `fable5/overnight-upgrade-2026-07-02` (never pushed; delete at
+your leisure). This clone's repo-local config now sets
+`user.email = 249659868+carlosceja27@users.noreply.github.com` so future pushes won't hit
+the same rejection. Also noted: origin/main's commit sha differs from local main's
+(5a7c492 vs 8d54526, identical content — the remote was recreated at some point); local
+main was left untouched per the hard rules.
+
 ---
 
 Orchestrator: Claude Fable 5. Subagents: Claude Sonnet (research/critique/implementation),
